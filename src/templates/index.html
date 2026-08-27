@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MindMesh Chat</title>
+    <style>
+        body {
+            background: #111;
+            color: #fff;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+        }
+        #container {
+            width: 500px;
+            margin-top: 30px;
+        }
+        #chat {
+            border: 1px solid #444;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+        }
+        #debug {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #444;
+            background: #1a1a1a;
+            font-size: 14px;
+            color: #aaa;
+        }
+        .msg {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 8px;
+        }
+        .user {
+            background: #0078D4;
+            text-align: right;
+        }
+        .bot {
+            background: #333;
+        }
+        input {
+            width: 75%;
+            padding: 8px;
+        }
+        button {
+            padding: 8px;
+        }
+        .label {
+            color: #66d9ef;
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <h2>MindMesh Chat (Close Domain Chatbot)</h2>
+    <div id="chat"></div>
+    <input id="msg" placeholder="Type message"/>
+    <button onclick="send()">Send</button>
+    <div id="debug">
+        <div><span class="label">Sentiment:</span> <span id="sentiment">-</span></div>
+        <div><span class="label">Confidence:</span> <span id="confidence">-</span></div>
+    </div>
+</div>
+<script>
+    document.getElementById("msg").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") send();
+    });
+
+    async function send() {
+        let msg = document.getElementById("msg").value;
+        if (!msg) return;
+
+        add(msg, "user");
+
+        let res = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: msg})
+        });
+
+        let data = await res.json();
+
+        add(data.reply, "bot");
+
+        // Let's update the debug panel
+        document.getElementById("sentiment").innerText = data.sentiment;
+        document.getElementById("confidence").innerText = data.confidence;
+        document.getElementById("msg").value = "";
+    }
+
+    function add(text, type) {
+        let div = document.createElement("div");
+        div.className = "msg " + type;
+        div.innerText = text;
+        document.getElementById("chat").appendChild(div);
+    }
+</script>
+</body>
+</html>
